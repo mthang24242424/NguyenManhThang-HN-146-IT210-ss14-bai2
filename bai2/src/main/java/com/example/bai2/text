@@ -1,0 +1,15 @@
+Phần 1 – Phân tích
+Nếu không có Transaction, mỗi câu lệnh update sẽ được Hibernate/JDBC tự động commit ngay lập tức
+(chế độ auto-commit).
+
+Khi bạn đổi trạng thái đơn hàng thành "CANCELLED", câu lệnh này đã được ghi xuống DB ngay.
+
+Sau đó, nếu bước Hoàn kho bị lỗi (ví dụ order.getProductId() trả về null),
+thì phần cập nhật kho không chạy, nhưng trạng thái đơn hàng vẫn đã bị đổi thành "CANCELLED".
+
+Hậu quả:
+
+Đơn hàng bị đánh dấu hủy nhưng số lượng sản phẩm không được hoàn trả về kho.
+
+Điều này làm mất cân bằng tồn kho: hệ thống nghĩ sản phẩm đã được trả lại,
+nhưng thực tế kho vẫn thiếu → gây sai lệch dữ liệu, ảnh hưởng đến báo cáo và khả năng bán hàng.
